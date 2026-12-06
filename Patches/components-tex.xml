@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+	
+    <Operation Class="PatchOperationAdd">
+		<xpath>*/ThingDef[defName="MineableComponentsIndustrial"]/graphicData</xpath>
+		<value>
+			<color>(240,228,66)</color>
+			<colorTwo>(155,133,107)</colorTwo>
+		</value>
+	</Operation>
+	
+    <Operation Class="PatchOperationReplace">
+		<xpath>*/ThingDef[defName="MineableComponentsIndustrial"]/graphicData/texPath</xpath>
+		<value>
+			<texPath>Things/Building/Linked/RockFlecked_Atlas</texPath>
+		</value>
+	</Operation>
+	
+</Patch>
