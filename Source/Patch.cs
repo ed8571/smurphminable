@@ -42,6 +42,9 @@ public static class Patch
         {
             __result = color;
         }
+
+        // The overlay material alpha is 1, so the per-cell vertex alpha is the effective opacity.
+        __result.a = Settings.DeepResourceOpacity / 100f;
     }
     // ReSharper restore InconsistentNaming
 }

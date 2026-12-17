@@ -23,12 +23,17 @@ public class SmurphMinableSettings : ModSettings
 
     public Dictionary<string, Color> Colors = [];
 
+    public const int DefaultDeepResourceOpacity = 60;
+
+    public int DeepResourceOpacity = DefaultDeepResourceOpacity;
+
     public Color GetColor(string key, Color fallback) =>
         Colors.TryGetValue(key, out var color) ? color : DefaultColors.GetValueOrDefault(key, fallback);
 
     public override void ExposeData()
     {
         Scribe_Collections.Look(ref Colors, "colors", LookMode.Value, LookMode.Value);
+        Scribe_Values.Look(ref DeepResourceOpacity, "deepResourceOpacity", DefaultDeepResourceOpacity);
         base.ExposeData();
     }
 }
@@ -41,7 +46,6 @@ public class SmurphMinableMod : Mod
         typeof(DeepResourceGrid).GetField("drawer", BindingFlags.Instance | BindingFlags.NonPublic);
 
     private readonly SmurphMinableSettings _settings;
-    private readonly CompProperties_ColorableAnimated _colorableProps = new();
 
     public SmurphMinableMod(ModContentPack content) : base(content)
     {
@@ -63,6 +67,17 @@ public class SmurphMinableMod : Mod
                 rock.graphicData.color = color;
             }
             ApplyColorsToMap();
+        }
+        listing.Gap(8f);
+
+        var opacity = listing.SliderLabeled(
+            $"Deep resource overlay opacity: {_settings.DeepResourceOpacity}%",
+            _settings.DeepResourceOpacity, 0f, 100f);
+        var newOpacity = Mathf.RoundToInt(opacity);
+        if (newOpacity != _settings.DeepResourceOpacity)
+        {
+            _settings.DeepResourceOpacity = newOpacity;
+            DirtyDeepResourceDrawer();
         }
         listing.Gap(8f);
 
@@ -96,7 +111,7 @@ public class SmurphMinableMod : Mod
 
     public override string SettingsCategory() => "SmurphMinable";
 
-    private void ApplyColorsToMap()
+    private void DirtyDeepResourceDrawer()
     {
         var map = Find.CurrentMap;
         if (map == null)
@@ -108,15 +123,21 @@ public class SmurphMinableMod : Mod
         {
             drawer.SetDirty();
         }
+    }
+
+    private void ApplyColorsToMap()
+    {
+        var map = Find.CurrentMap;
+        if (map == null)
+        {
+            return;
+        }
+        DirtyDeepResourceDrawer();
         foreach (var thing in map.listerThings.AllThings)
         {
             if (!ResourceRocks.IsResourceRock(thing.def))
             {
                 continue;
-            }
-            if (!thing.def.comps.Contains(_colorableProps))
-            {
-                thing.def.comps.Add(_colorableProps);
             }
             thing.Notify_ColorChanged();
         }
